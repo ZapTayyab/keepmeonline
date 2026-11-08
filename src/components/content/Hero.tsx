@@ -55,9 +55,10 @@ export function Hero({ onCalculate }: HeroProps) {
               ref={headingRef}
               className="mt-4 text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl sm:leading-tight"
             >
-              Will your backup power keep you online?
+              WiFi Router UPS &amp; Battery Backup Runtime Calculator
             </h1>
             <p ref={subheadingRef} className="mt-4 text-lg text-navy-600">
+              <span className="block font-medium text-navy-800">Will your backup power keep you online?</span>
               Estimate how long your router, laptop, and essentials can run&mdash;and discover what to switch off to last longer.
             </p>
             <div ref={ctaRef} className="mt-8">

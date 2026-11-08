@@ -33,11 +33,30 @@ const FAQS: FaqItem[] = [
   },
 ];
 
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+};
+
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section id="faq" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      {/* Schema.org FAQPage Structured Data for Google Rich Snippets */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
       <h2 className="section-heading">Frequently asked questions</h2>
       <dl className="mt-6 divide-y divide-navy-900/10 rounded-xl border border-navy-900/10 bg-white">
         {FAQS.map((faq, index) => {
