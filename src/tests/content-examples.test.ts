@@ -12,6 +12,9 @@ import {
   leadAcid50PctUsableWh,
   lithium80PctUsableWh,
   lithium90PctUsableWh,
+  stationInternetLaptop4h,
+  stationInternetLaptopLights4h,
+  stationInternetOnly4h,
   ups300RouterOntAc,
   ups300RouterOntDc,
 } from '@/data/contentExamples';
@@ -77,6 +80,24 @@ describe('content examples match calculation engine', () => {
     expect(post6Text).toContain(formatWh(leadAcid50PctUsableWh));
     expect(post6Text).toContain(formatWh(lithium80PctUsableWh));
     expect(post6Text).toContain(formatWh(lithium90PctUsableWh));
+
+    const post7 = BLOG_POSTS.find((p) => p.slug === 'what-size-power-station-for-power-outage')!;
+    expect(post7.title).toBe('What Size Power Station Do I Need for a Power Outage?');
+    const post7Text = post7.content.flatMap((s) => s.paragraphs).join(' ');
+    for (const ex of [stationInternetOnly4h, stationInternetLaptop4h, stationInternetLaptopLights4h]) {
+      expect(ex.status).toBe('ok');
+      expect(post7Text).toContain(formatWatts(ex.batteryDrawW));
+      expect(post7Text).toContain(formatWh(ex.energyForTargetWh));
+      expect(post7Text).toContain(formatWh(ex.requiredUsableWh));
+      expect(post7Text).toContain(formatWh(ex.requiredNominalWh));
+      expect(post7Text).toContain(formatWh(ex.suggestedBracketWh ?? 0));
+      expect(post7Text).toContain(formatDuration(ex.suggestedBracketRuntimeHours ?? 0));
+    }
+    const post7Links = post7.content.flatMap((s) => s.links ?? []);
+    expect(post7Links.some((l) => l.route === '/portable-power-station-calculator')).toBe(true);
+    for (const slug of post7.relatedSlugs ?? []) {
+      expect(BLOG_POSTS.some((p) => p.slug === slug)).toBe(true);
+    }
   });
 
   it('orders best single-device suggestion first even when current setup meets target', () => {

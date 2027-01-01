@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
-import { Battery, Wifi, Laptop, Zap, Lightbulb, Plug } from 'lucide-react';
+import { Battery, BatteryCharging, Wifi, Laptop, Zap, Lightbulb, Plug } from 'lucide-react';
+import type { Route } from '@/lib/router';
 import {
   bat12v100ahWh,
   bat24v50ahWh,
@@ -14,10 +15,19 @@ import {
   leadAcid50PctUsableWh,
   lithium80PctUsableWh,
   lithium90PctUsableWh,
+  stationInternetLaptop4h,
+  stationInternetLaptopLights4h,
+  stationInternetOnly4h,
   ups300RouterOntAc,
   ups300RouterOntDc,
 } from '@/data/contentExamples';
 import { formatDuration, formatPercent, formatWatts, formatWh } from '@/lib/formatting';
+
+export interface BlogLink {
+  label: string;
+  route: Route;
+  blogSlug?: string;
+}
 
 export interface BlogPost {
   id: string;
@@ -30,12 +40,14 @@ export interface BlogPost {
   readTime: string;
   date: string;
   icon: LucideIcon;
+  relatedSlugs?: string[];
   content: BlogContentSection[];
 }
 
 export interface BlogContentSection {
   heading: string;
   paragraphs: string[];
+  links?: BlogLink[];
 }
 
 const ups300AcRuntime = formatDuration(ups300RouterOntAc.runtimeHours ?? 0);
@@ -54,7 +66,144 @@ const leadAcidUsableText = formatWh(leadAcid50PctUsableWh);
 const lithium80UsableText = formatWh(lithium80PctUsableWh);
 const lithium90UsableText = formatWh(lithium90PctUsableWh);
 
+// Engine-computed values for the 4-hour portable power station sizing guide
+const ppsInternetDrawW = formatWatts(stationInternetOnly4h.batteryDrawW);
+const ppsInternetEnergyWh = formatWh(stationInternetOnly4h.energyForTargetWh);
+const ppsInternetUsableWh = formatWh(stationInternetOnly4h.requiredUsableWh);
+const ppsInternetNominalWh = formatWh(stationInternetOnly4h.requiredNominalWh);
+const ppsInternetBracketWh = formatWh(stationInternetOnly4h.suggestedBracketWh ?? 0);
+const ppsInternetBracketRuntime = formatDuration(
+  stationInternetOnly4h.suggestedBracketRuntimeHours ?? 0
+);
+
+const ppsLaptopDrawW = formatWatts(stationInternetLaptop4h.batteryDrawW);
+const ppsLaptopEnergyWh = formatWh(stationInternetLaptop4h.energyForTargetWh);
+const ppsLaptopUsableWh = formatWh(stationInternetLaptop4h.requiredUsableWh);
+const ppsLaptopNominalWh = formatWh(stationInternetLaptop4h.requiredNominalWh);
+const ppsLaptopBracketWh = formatWh(stationInternetLaptop4h.suggestedBracketWh ?? 0);
+const ppsLaptopBracketRuntime = formatDuration(
+  stationInternetLaptop4h.suggestedBracketRuntimeHours ?? 0
+);
+
+const ppsLightsDrawW = formatWatts(stationInternetLaptopLights4h.batteryDrawW);
+const ppsLightsEnergyWh = formatWh(stationInternetLaptopLights4h.energyForTargetWh);
+const ppsLightsUsableWh = formatWh(stationInternetLaptopLights4h.requiredUsableWh);
+const ppsLightsNominalWh = formatWh(stationInternetLaptopLights4h.requiredNominalWh);
+const ppsLightsBracketWh = formatWh(stationInternetLaptopLights4h.suggestedBracketWh ?? 0);
+const ppsLightsBracketRuntime = formatDuration(
+  stationInternetLaptopLights4h.suggestedBracketRuntimeHours ?? 0
+);
+
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    id: '7',
+    slug: 'what-size-power-station-for-power-outage',
+    title: 'What Size Power Station Do I Need for a Power Outage?',
+    excerpt:
+      'Step-by-step guide to sizing a portable power station in Wh and inverter watts—with engine-calculated examples for internet, laptop, and lights during a 4-hour outage.',
+    seoTitle: 'What Size Power Station Do I Need for a Power Outage? | Keep Me Online',
+    seoDescription:
+      'Learn how to size a portable power station in Wh and W for a power outage, covering device lists, efficiency, usable capacity, surge ratings, and three worked examples.',
+    category: 'Planning',
+    readTime: '6 min',
+    date: '2027-01-01',
+    icon: BatteryCharging,
+    relatedSlugs: [
+      'choosing-the-right-ups-for-your-router',
+      'understanding-battery-capacity-wh-vs-ah',
+      'inverter-efficiency-explained',
+    ],
+    content: [
+      {
+        heading: 'The quick answer',
+        paragraphs: [
+          `For a 4-hour power outage using our editable example defaults (80% usable capacity, 10% safety buffer, 85% AC efficiency, and 0 W standby draw), keeping just your internet online requires about ${ppsInternetNominalWh} nominal (a ${ppsInternetBracketWh} class station). Adding a laptop pushes that minimum to ${ppsLaptopNominalWh} (a ${ppsLaptopBracketWh} class station), while running internet, a laptop, and two LED lights requires ${ppsLightsNominalWh} (a ${ppsLightsBracketWh} class station). Your exact size depends on the devices you plug in, how many hours you need them, and the real-world efficiency and usable limits of your unit.`,
+        ],
+        links: [
+          {
+            label: 'Open the Portable Power Station Size Calculator',
+            route: '/portable-power-station-calculator',
+          },
+        ],
+      },
+      {
+        heading: '1. Listing your devices',
+        paragraphs: [
+          'Start by listing only the items you truly need to run at the same time during a power outage, such as your Wi-Fi router, fiber modem/ONT, laptop, or a couple of LED lights. Separate must-keep gear from nice-to-have items so you can see which devices drive the required battery size up fastest.',
+          'Check the power label on each device or adapter (volts × amps = watts), or measure real draw with a plug-in power meter for the most accurate figure. Keep in mind that adapter ratings often show maximum output rather than average steady use, and all wattages used in the examples below are editable examples rather than measurements.',
+        ],
+      },
+      {
+        heading: '2. Calculating watt-hours (Wh)',
+        paragraphs: [
+          'First, convert your connected AC and DC device loads to battery-side draw: Battery draw (W) = (AC load ÷ AC efficiency) + (DC load ÷ DC efficiency) + standby draw. Next, multiply by your target outage hours and add your safety buffer: Usable Wh = (Battery draw × Target hours) ÷ (1 − Safety buffer).',
+          'Finally, divide by the usable battery share to get the nominal nameplate rating you should shop for: Nominal Wh = Usable Wh ÷ Usable battery share. Always round up to the next common portable power station size bracket rather than cutting it close.',
+        ],
+        links: [
+          {
+            label: 'Try this formula with your own devices',
+            route: '/portable-power-station-calculator',
+          },
+          {
+            label: 'Read: Understanding Battery Capacity (Wh vs Ah)',
+            route: '/blog/post',
+            blogSlug: 'understanding-battery-capacity-wh-vs-ah',
+          },
+        ],
+      },
+      {
+        heading: '3. Efficiency and usable capacity',
+        paragraphs: [
+          'A power station’s headline Wh rating is nominal energy, not what actually reaches your wall plug. Running devices on AC outlets sends battery DC power through an inverter, losing some energy as heat (modeled here with an editable 85% AC efficiency default). Keeping an inverter switched on can also burn a few watts of standby draw even with light loads.',
+          'Usable battery share and safety buffer protect you from deep-discharge limits and running completely empty. In the examples below, we apply editable example defaults of 80% usable capacity, 10% safety buffer, 85% AC efficiency, 95% DC efficiency, and 0 W standby draw—replace those with your manual’s specifications whenever you have them.',
+        ],
+        links: [
+          {
+            label: 'Read: Inverter Efficiency Explained',
+            route: '/blog/post',
+            blogSlug: 'inverter-efficiency-explained',
+          },
+          {
+            label: 'Read: Lead-Acid vs Lithium for Backup Power',
+            route: '/blog/post',
+            blogSlug: 'lead-acid-vs-lithium-for-backup-power',
+          },
+        ],
+      },
+      {
+        heading: '4. Surge rating for motor devices',
+        paragraphs: [
+          'Capacity in watt-hours (Wh) controls how long your station lasts, while the inverter rating in watts (W) controls how much power it can supply at one moment. Electronics such as routers, modems, laptops, and LED lights draw relatively steady power, so a 1.0× headroom multiplier is typically used for planning steady loads.',
+          'Devices with electric motors or compressors—such as fans, sump pumps, or refrigerators—can pull a brief startup surge higher than their running wattage. Check both the continuous running watt rating and the peak surge rating of a power station before plugging in motor-driven appliances, and raise the AC inverter headroom multiplier in the calculator when planning extra margin.',
+        ],
+      },
+      {
+        heading: '5. Three worked examples (4-hour power outage)',
+        paragraphs: [
+          'All three examples below are calculated directly by the Keep Me Online sizing engine for a 4-hour outage using editable defaults: 80% usable battery share, 10% safety buffer, 85% AC inverter efficiency, 0 W standby draw, and 1.0× steady-load AC headroom. All device wattages are examples, not measured specs.',
+          `Example A — Internet only (example loads: 10 W Wi-Fi router + 8 W fiber modem/ONT, both AC, 18 W total): Battery-side draw is ${ppsInternetDrawW}, requiring ${ppsInternetEnergyWh} for 4 hours. After the 10% buffer (${ppsInternetUsableWh} usable) and 80% usable share, the minimum nominal size is ${ppsInternetNominalWh}. Rounded up to the next common bracket, a ${ppsInternetBracketWh} station provides roughly ${ppsInternetBracketRuntime} at these settings.`,
+          `Example B — Internet plus laptop (example loads: 10 W Wi-Fi router + 8 W fiber modem/ONT + 45 W laptop, all AC, 63 W total): Battery-side draw rises to ${ppsLaptopDrawW}, requiring ${ppsLaptopEnergyWh} for 4 hours. With the buffer (${ppsLaptopUsableWh} usable) and 80% usable share, the minimum nominal size is ${ppsLaptopNominalWh}. The next common bracket is ${ppsLaptopBracketWh}, providing roughly ${ppsLaptopBracketRuntime} at these settings.`,
+          `Example C — Internet, laptop, and lights (example loads: 10 W Wi-Fi router + 8 W fiber modem/ONT + 45 W laptop + two 9 W LED lights, all AC, 81 W total): Battery-side draw is ${ppsLightsDrawW}, requiring ${ppsLightsEnergyWh} for 4 hours. Including the buffer (${ppsLightsUsableWh} usable) and 80% usable share, the minimum nominal size is ${ppsLightsNominalWh}. Rounding up puts you in the ${ppsLightsBracketWh} bracket, giving roughly ${ppsLightsBracketRuntime} at these settings.`,
+        ],
+        links: [
+          {
+            label: 'Run your own numbers in the Portable Power Station Size Calculator',
+            route: '/portable-power-station-calculator',
+          },
+          {
+            label: 'Read: Choosing the Right UPS for Your Wi-Fi Router',
+            route: '/blog/post',
+            blogSlug: 'choosing-the-right-ups-for-your-router',
+          },
+          {
+            label: 'Read: How Long Can a Laptop Run During a Power Outage?',
+            route: '/blog/post',
+            blogSlug: 'laptop-battery-backup-during-power-cuts',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: '1',
     slug: 'choosing-the-right-ups-for-your-router',

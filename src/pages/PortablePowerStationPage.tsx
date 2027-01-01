@@ -923,6 +923,18 @@ export function PortablePowerStationPage({ navigate }: PortablePowerStationPageP
             );
           })}
         </div>
+
+        <p className="mt-6 text-sm text-navy-600">
+          Want a step-by-step walkthrough including surge ratings for motor devices and three 4-hour examples?{' '}
+          <AppLink
+            to="/blog/post"
+            blogSlug="what-size-power-station-for-power-outage"
+            navigate={navigate}
+            className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800"
+          >
+            Read: What Size Power Station Do I Need for a Power Outage?
+          </AppLink>
+        </p>
       </section>
 
       {/* FAQ */}

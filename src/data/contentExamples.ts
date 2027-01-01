@@ -1,4 +1,5 @@
 import { calculateRuntime, energyFromVoltageAh } from '@/lib/calculations';
+import { calculatePowerStationSize } from '@/lib/powerStationSizing';
 import type { CalculationInput, CalculationResult, Device } from '@/types/calculator';
 
 function acDevice(id: string, name: string, watts: number, essential: boolean): Device {
@@ -96,3 +97,32 @@ export const lithium90PctUsableWh = calculateRuntime({
   reserveFraction: 0,
   devices: ROUTER_AND_ONT_AC,
 }).usableWh;
+
+// Portable power station sizing examples (4-hour outage, default editable assumptions)
+const STATION_DEFAULTS = {
+  targetHours: 4,
+  usableFraction: 0.8,
+  reserveFraction: 0.1,
+  acEfficiencyFraction: 0.85,
+  dcEfficiencyFraction: 0.95,
+  inverterIdleW: 0,
+  acSurgeMultiplier: 1,
+};
+
+export const stationInternetOnly4h = calculatePowerStationSize({
+  ...STATION_DEFAULTS,
+  devices: ROUTER_AND_ONT_AC,
+});
+
+export const stationInternetLaptop4h = calculatePowerStationSize({
+  ...STATION_DEFAULTS,
+  devices: ROUTER_ONT_LAPTOP_AC,
+});
+
+export const stationInternetLaptopLights4h = calculatePowerStationSize({
+  ...STATION_DEFAULTS,
+  devices: [
+    ...ROUTER_ONT_LAPTOP_AC,
+    { id: 'lights', name: 'LED light', watts: 9, quantity: 2, dutyPercent: 100, path: 'ac', essential: false, enabled: true },
+  ],
+});

@@ -23,7 +23,11 @@ function formatIsoDateUtc(isoDate: string): string {
 
 export function BlogPostPage({ post, navigate }: BlogPostPageProps) {
   const Icon = post.icon;
-  const related = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 3);
+  const related = post.relatedSlugs
+    ? post.relatedSlugs
+        .map((slug) => BLOG_POSTS.find((p) => p.slug === slug))
+        .filter((p): p is BlogPost => Boolean(p))
+    : BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 3);
 
   return (
     <article className="mx-auto max-w-3xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28">
@@ -64,6 +68,22 @@ export function BlogPostPage({ post, navigate }: BlogPostPageProps) {
                 {para}
               </p>
             ))}
+            {section.links && section.links.length > 0 && (
+              <ul className="mt-3 space-y-1.5">
+                {section.links.map((link) => (
+                  <li key={`${link.route}-${link.blogSlug ?? ''}-${link.label}`}>
+                    <AppLink
+                      to={link.route}
+                      blogSlug={link.blogSlug}
+                      navigate={navigate}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800"
+                    >
+                      {link.label}
+                    </AppLink>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
       </div>
