@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CalculationInput } from '@/types/calculator';
-import { createDefaultForm, sanitizeForm } from '@/lib/formState';
+import type { CalculationInput, FormState } from '@/types/calculator';
+import { createDefaultForm } from '@/lib/formState';
 import { clearSavedForm, loadSavedForm, saveForm } from '@/lib/storage';
 import { readShareHash, type ShareReadResult } from '@/lib/sharing';
 import { validateForm, type ValidationResult } from '@/lib/validation';
-import type { FormState } from '@/types/calculator';
 
 export interface CalculatorState {
   form: FormState;
@@ -21,6 +20,9 @@ export interface CalculatorState {
 const SAVE_DEBOUNCE_MS = 400;
 
 function resolveInitialForm(): { form: FormState; shareResult: ShareReadResult | null } {
+  if (typeof window === 'undefined') {
+    return { form: createDefaultForm(), shareResult: null };
+  }
   const share = readShareHash(window.location.hash);
   if (share.kind === 'ok') {
     return { form: share.form, shareResult: share };

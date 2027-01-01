@@ -35,8 +35,8 @@ export function WorkedExamples() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium uppercase tracking-wide text-navy-600/60">{label}</dt>
-      <dd className="text-navy-900">{value}</dd>
+      <dt className="text-xs font-medium text-navy-500">{label}</dt>
+      <dd className="tabular-nums text-navy-900">{value}</dd>
     </div>
   );
 }

@@ -1,11 +1,31 @@
 import type { LucideIcon } from 'lucide-react';
 import { Battery, Wifi, Laptop, Zap, Lightbulb, Plug } from 'lucide-react';
+import {
+  bat12v100ahWh,
+  bat24v50ahWh,
+  battery500RouterOntAc,
+  battery500RouterOntLaptopAc,
+  dcOverAcRuntimeGainPercent,
+  idle5WExample,
+  idle5WOver10HoursWh,
+  idle5WShareOfPlanningPercent,
+  inverter100WExample,
+  inverter100WLossW,
+  leadAcid50PctUsableWh,
+  lithium80PctUsableWh,
+  lithium90PctUsableWh,
+  ups300RouterOntAc,
+  ups300RouterOntDc,
+} from '@/data/contentExamples';
+import { formatDuration, formatPercent, formatWatts, formatWh } from '@/lib/formatting';
 
 export interface BlogPost {
   id: string;
   slug: string;
   title: string;
   excerpt: string;
+  seoTitle: string;
+  seoDescription: string;
   category: string;
   readTime: string;
   date: string;
@@ -18,13 +38,32 @@ export interface BlogContentSection {
   paragraphs: string[];
 }
 
+const ups300AcRuntime = formatDuration(ups300RouterOntAc.runtimeHours ?? 0);
+const ups300DcRuntime = formatDuration(ups300RouterOntDc.runtimeHours ?? 0);
+const dcGainText = formatPercent(dcOverAcRuntimeGainPercent / 100);
+const bat500RouterRuntime = formatDuration(battery500RouterOntAc.runtimeHours ?? 0);
+const bat500LaptopRuntime = formatDuration(battery500RouterOntLaptopAc.runtimeHours ?? 0);
+const inv100DrawText = formatWatts(inverter100WExample.batteryDrawW);
+const inv100LossText = formatWatts(inverter100WLossW);
+const idle5WhText = formatWh(idle5WOver10HoursWh);
+const idle5ShareText = formatPercent(idle5WShareOfPlanningPercent / 100);
+const planning500WhText = formatWh(idle5WExample.planningWh);
+const bat12vWhText = formatWh(bat12v100ahWh);
+const bat24vWhText = formatWh(bat24v50ahWh);
+const leadAcidUsableText = formatWh(leadAcid50PctUsableWh);
+const lithium80UsableText = formatWh(lithium80PctUsableWh);
+const lithium90UsableText = formatWh(lithium90PctUsableWh);
+
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: '1',
     slug: 'choosing-the-right-ups-for-your-router',
     title: 'Choosing the Right UPS for Your Wi-Fi Router',
     excerpt:
-      'A router draws very little power, but keeping it online during an outage means picking a UPS with enough capacity and the right output type. Here is what to look for.',
+      'A router draws very little power, but keeping it online during a power outage means picking a UPS with enough capacity and the right output type.',
+    seoTitle: 'Choosing the Right UPS for Your Wi-Fi Router | Keep Me Online',
+    seoDescription:
+      'Learn how to size a UPS or mini UPS for your Wi-Fi router and fiber modem/ONT, compare AC vs DC output, and estimate power outage runtime.',
     category: 'Equipment',
     readTime: '4 min',
     date: '2026-10-20',
@@ -33,21 +72,21 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'Why a small UPS is usually enough',
         paragraphs: [
-          'A typical Wi-Fi router draws between 6 and 15 watts. A fiber ONT adds another 5 to 10 watts. Together, they are among the lowest-power devices in your home, which means even a small uninterruptible power supply can keep your internet running for hours.',
-          'The key is matching the UPS capacity to your target outage duration. A 300 Wh UPS with 80% usable capacity and 85% inverter efficiency can power a 18 W router-plus-ONT combo for roughly 11 hours.',
+          'A typical Wi-Fi router draws between 6 and 15 watts. A fiber modem/ONT adds another 5 to 10 watts. Together, they are among the lowest-power devices in your home, which means even a small uninterruptible power supply can keep your internet running for hours.',
+          `The key is matching the UPS capacity to your target outage duration. Using the calculator defaults (80% usable capacity, 10% planning reserve, 85% AC inverter efficiency, and 0 W idle draw), a 300 Wh UPS powers an 18 W router-plus-modem/ONT combo for ${ups300AcRuntime}.`,
         ],
       },
       {
         heading: 'DC versus AC output',
         paragraphs: [
-          'Many routers accept DC power directly (usually 12 V). If your UPS has a DC output, you can skip the inverter entirely and avoid its conversion losses. This can extend runtime by 10-15% compared to running the router through an AC inverter.',
-          'Check your router power adapter for its voltage and current rating. If it says 12V and 1A, the router draws up to 12 W. A DC-to-DC cable from your UPS may be more efficient than using the AC outlet.',
+          `Many routers accept DC power directly (usually 12 V). If your UPS has a DC output, you can skip the inverter and avoid its conversion losses. Using the default 95% DC efficiency instead of 85% AC efficiency extends that same 300 Wh runtime from ${ups300AcRuntime} to ${ups300DcRuntime}—a ${dcGainText} increase.`,
+          'Check your router power adapter for its voltage and current rating. If it says 12 V and 1 A, the router adapter is rated for up to 12 W. A DC-to-DC cable from a compatible UPS output avoids inverter conversion losses and idle draw.',
         ],
       },
       {
         heading: 'What capacity do you need?',
         paragraphs: [
-          'Use the Keep Me Online calculator with your router wattage, a target outage duration, and your UPS specs to estimate runtime. As a rough rule, a 500 Wh power station can keep most internet equipment running for a full workday during a power cut.',
+          `Use the Keep Me Online calculator with your router wattage, target outage duration, and UPS specifications to estimate runtime. Under the same default assumptions, a 500 Wh power station can run an 18 W router-and-modem/ONT setup for ${bat500RouterRuntime} during a power outage.`,
         ],
       },
     ],
@@ -57,7 +96,10 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'understanding-battery-capacity-wh-vs-ah',
     title: 'Understanding Battery Capacity: Wh vs Ah',
     excerpt:
-      'Watt-hours and amp-hours measure different things. Confusing them leads to wildly wrong runtime estimates. Here is the simple relationship and why it matters.',
+      'Watt-hours and amp-hours measure different things. Confusing them leads to wrong runtime estimates. Here is the simple relationship and why it matters.',
+    seoTitle: 'Battery Capacity Explained: Wh vs Ah | Keep Me Online',
+    seoDescription:
+      'Understand the difference between watt-hours (Wh) and amp-hours (Ah), how voltage affects battery energy, and how to enter ratings correctly.',
     category: 'Basics',
     readTime: '5 min',
     date: '2026-10-18',
@@ -66,21 +108,21 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'The difference in one formula',
         paragraphs: [
-          'Watt-hours (Wh) = Volts (V) x Amp-hours (Ah). This single formula is the source of most battery capacity confusion. Two batteries with the same Ah rating but different voltages store very different amounts of energy.',
-          'A 12 V, 100 Ah battery stores 1,200 Wh. A 24 V, 50 Ah battery also stores 1,200 Wh. Same energy, different voltage and capacity ratings.',
+          'Watt-hours (Wh) = Volts (V) × Amp-hours (Ah). This single formula explains most battery capacity confusion. Two batteries with the same Ah rating but different voltages store very different amounts of energy.',
+          `A 12 V, 100 Ah battery stores ${bat12vWhText}. A 24 V, 50 Ah battery also stores ${bat24vWhText}. Same total energy, different voltage and amp-hour ratings.`,
         ],
       },
       {
         heading: 'Why labels can mislead',
         paragraphs: [
-          'Portable power stations usually list capacity in Wh, which is what you want. But lead-acid batteries and some lithium batteries are rated in Ah at a specific voltage. If you see a 100 Ah battery, you must also know its voltage to calculate watt-hours.',
-          'Some manufacturers list the internal cell capacity in Ah at 3.7 V (the lithium cell voltage), which makes the number look larger than the actual AC output energy. Always check whether the Wh figure refers to the battery cells or the AC output.',
+          'Portable power stations usually list capacity in Wh, which is what you want. Lead-acid batteries and many lithium batteries are rated in Ah at a specific voltage. If you see a 100 Ah battery, you must also know its voltage to calculate watt-hours.',
+          'Some manufacturers list internal cell capacity in Ah at 3.7 V (the lithium cell voltage), which makes the amp-hour number look much larger than the energy available at 12 V or AC output. Always check whether the Wh figure refers to the battery cells or usable output energy.',
         ],
       },
       {
         heading: 'Using this in the calculator',
         paragraphs: [
-          'If your battery is rated in Wh, enter it directly. If it is rated in V and Ah, switch the calculator to that mode and enter both values. The calculator multiplies them for you.',
+          'If your battery is rated in Wh, enter it directly. If it is rated in V and Ah, switch the calculator to Volts × Amp-hours mode and enter both values. The calculator multiplies them for you.',
         ],
       },
     ],
@@ -88,9 +130,12 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     id: '3',
     slug: 'laptop-battery-backup-during-power-cuts',
-    title: 'How Long Can a Laptop Run During a Power Cut?',
+    title: 'How Long Can a Laptop Run During a Power Outage?',
     excerpt:
-      'A laptop has its own battery, but during a long outage you may need to charge it from your backup. Here is how to estimate the cost and plan for it.',
+      'A laptop has its own battery, but during a longer outage you may need to charge it from your backup battery. Here is how to plan for it.',
+    seoTitle: 'Laptop Battery Backup During a Power Outage | Keep Me Online',
+    seoDescription:
+      'See how adding a 45 W laptop affects UPS and portable power station runtime alongside your Wi-Fi router and modem during a power outage.',
     category: 'Planning',
     readTime: '4 min',
     date: '2026-10-15',
@@ -99,21 +144,21 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'The laptop is the biggest draw',
         paragraphs: [
-          'While a router sips power at 10 W, a laptop under active use can draw 30-65 W. On a 500 Wh backup battery, adding a 45 W laptop to your router and ONT cuts runtime from about 11 hours down to roughly 3 hours.',
-          'This is why the Keep Me Online scenario comparison ranks nonessential devices by battery-side consumption. The laptop is almost always the biggest factor.',
+          `While a router sips power at around 10 W, a laptop under active use can draw 30–65 W. On a 500 Wh backup battery (with the default 80% usable share, 10% reserve, 85% AC efficiency, and 0 W idle draw), adding a 45 W laptop to an 18 W router and fiber modem/ONT drops estimated runtime from ${bat500RouterRuntime} down to ${bat500LaptopRuntime}.`,
+          'This is why the Keep Me Online scenario comparison ranks nonessential devices by battery-side consumption. A laptop is often the largest single load in a small remote-work setup.',
         ],
       },
       {
         heading: 'Charging behavior is not constant',
         paragraphs: [
-          'A laptop draws the most power while its battery is charging, and much less once the battery is full. The calculator uses a steady average load, which overestimates draw if your laptop battery is already charged.',
-          'If your laptop starts the outage at 100%, you can set a lower duty percentage (try 40-60%) to model the intermittent charging behavior more realistically.',
+          'A laptop draws the most power while its battery is charging and much less once the battery is full. The calculator uses a steady average load, which overestimates draw if your laptop battery is already charged.',
+          'If your laptop starts the outage near 100%, you can set a lower duty percentage (for example, 40–60%) to model intermittent charging more realistically.',
         ],
       },
       {
         heading: 'Practical tips',
         paragraphs: [
-          'Lower your screen brightness, close unnecessary applications, and enable battery saver mode. These steps can cut your laptop power draw by 30-50%, meaningfully extending your backup runtime.',
+          'Lower your screen brightness, close heavy applications, and enable battery saver mode. Reducing active draw helps stretch both your laptop battery and your external backup battery.',
         ],
       },
     ],
@@ -123,7 +168,10 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'inverter-efficiency-explained',
     title: 'Inverter Efficiency Explained: Where Does Your Energy Go?',
     excerpt:
-      'Your inverter loses energy converting DC to AC. Understanding how much helps you predict runtime more accurately and decide between AC and DC power paths.',
+      'Your inverter loses energy converting DC to AC. Understanding conversion efficiency and idle draw helps you predict runtime more accurately.',
+    seoTitle: 'Inverter Efficiency & Idle Draw Explained | Keep Me Online',
+    seoDescription:
+      'Learn how inverter conversion losses and idle draw reduce battery backup runtime, with exact examples and when to use direct DC power.',
     category: 'Basics',
     readTime: '6 min',
     date: '2026-10-12',
@@ -132,21 +180,21 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'Conversion is never 100%',
         paragraphs: [
-          'An inverter converts the DC energy from your battery into the AC power your devices expect. This process is typically 80-90% efficient. The remaining 10-20% is lost as heat.',
-          'If your inverter is 85% efficient and your AC devices draw 100 W, the battery actually supplies about 118 W. The extra 18 W is wasted as heat in the inverter.',
+          'An inverter converts the DC energy from your battery into the AC power your wall-plug devices expect. Part of that energy is lost as heat during conversion.',
+          `With an 85% efficient inverter and 100 W of AC load (assuming 0 W idle draw), the battery supplies ${inv100DrawText}. The extra ${inv100LossText} is lost as heat in the inverter.`,
         ],
       },
       {
         heading: 'Idle draw adds up over time',
         paragraphs: [
-          'Inverters consume a small amount of power just by being switched on, even with nothing plugged in. This idle draw is typically 2-10 W. Over a long outage, it adds up.',
-          'A 5 W idle draw over 10 hours consumes 50 Wh of your battery. On a 500 Wh battery with 360 Wh of planning energy, that is nearly 14% of your available energy spent on nothing.',
+          'Inverters consume a small amount of power just by being switched on, even with nothing plugged in. Enter this idle draw in watts in the calculator if you know your inverter specification.',
+          `For example, a 5 W idle draw over 10 hours consumes ${idle5WhText} of energy. On a 500 Wh battery with ${planning500WhText} of planning energy (80% usable, 10% reserve), that is ${idle5ShareText} of your planning energy spent keeping the inverter awake.`,
         ],
       },
       {
         heading: 'When to use DC directly',
         paragraphs: [
-          'If your device can run on DC (many routers, LED lights, and phone chargers can), connecting it directly to the battery avoids inverter losses entirely. The calculator lets you assign each device an AC or DC power path so you can model both scenarios.',
+          'If your device can run on DC (many routers, LED lights, and phone chargers can), connecting it through a compatible DC output avoids inverter conversion losses and idle draw. The calculator lets you assign each device an AC or DC power path so you can compare both options.',
         ],
       },
     ],
@@ -154,9 +202,12 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     id: '5',
     slug: 'power-cut-checklist-for-remote-workers',
-    title: 'Power-Cut Checklist for Remote Workers',
+    title: 'Power Outage Checklist for Remote Workers',
     excerpt:
-      'When you work from home, a power cut does not just mean no lights. It means dropped calls, missed deadlines, and lost work. Here is a practical checklist.',
+      'When you work from home, a power outage can interrupt calls, deadlines, and internet access. Here is a practical preparation checklist.',
+    seoTitle: 'Power Outage Checklist for Remote Workers | Keep Me Online',
+    seoDescription:
+      'Prepare your home office for a power outage with this practical checklist covering battery sizing, laptop charging, and post-outage recovery.',
     category: 'Planning',
     readTime: '5 min',
     date: '2026-10-08',
@@ -166,20 +217,20 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Before the outage',
         paragraphs: [
           'Know your battery capacity and device wattages. Run the Keep Me Online calculator with your actual setup so you know your expected runtime before you need it.',
-          'Keep your laptop charged. Start every workday above 80% battery so you have native laptop runtime even if your backup runs out.',
+          'Keep your laptop charged. Starting the workday with a full battery gives you built-in runtime before you need to draw from an external backup battery.',
         ],
       },
       {
         heading: 'During the outage',
         paragraphs: [
-          'Switch off nonessential devices immediately. Every watt you do not use extends your runtime. The scenario comparison in the calculator shows which devices to turn off first.',
-          'Reduce laptop brightness and close heavy applications. If your meeting platform allows audio-only, switch off video to cut your laptop power draw significantly.',
+          'Switch off nonessential devices right away. Every watt you avoid drawing extends your runtime. The scenario comparison in the calculator highlights which devices save the most power when turned off.',
+          'Lower screen brightness, close unnecessary apps, and switch video calls to audio-only if needed to reduce laptop power draw.',
         ],
       },
       {
         heading: 'After the outage',
         paragraphs: [
-          'Recharge your backup battery as soon as power returns. Note how long the outage lasted and compare it to your estimated runtime so you can adjust your setup for next time.',
+          'Recharge your backup battery once utility power returns. Compare how long the outage lasted against your estimate so you can refine your assumptions for next time.',
         ],
       },
     ],
@@ -189,7 +240,10 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'lead-acid-vs-lithium-for-backup-power',
     title: 'Lead-Acid vs Lithium for Backup Power',
     excerpt:
-      'Both battery types can keep you online, but they behave differently under load and have very different usable capacity. Here is what it means for your runtime estimate.',
+      'Both battery chemistries can keep you online, but they differ significantly in usable capacity and behavior under load.',
+    seoTitle: 'Lead-Acid vs Lithium Batteries for Backup Power | Keep Me Online',
+    seoDescription:
+      'Compare usable capacity and discharge-rate behavior between lead-acid and lithium batteries for Wi-Fi router and home office backup power.',
     category: 'Equipment',
     readTime: '6 min',
     date: '2026-10-05',
@@ -198,21 +252,21 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'Usable capacity is the big difference',
         paragraphs: [
-          'A lead-acid battery should typically not be discharged below 50% of its nominal capacity. A lithium battery can often use 80-90% of its capacity. This means a 100 Ah lead-acid battery at 12 V gives you about 600 Wh of usable energy, while a comparable lithium battery gives you 860-1000 Wh.',
-          'The usable percentage setting in the calculator models this difference. Set it to 50% for lead-acid and 80-90% for lithium, based on the manufacturer specification.',
+          `A lead-acid battery is often limited to about 50% usable depth of discharge, while many lithium batteries allow 80–90% usable capacity. On a 12 V, 100 Ah (${bat12vWhText}) battery, that equals ${leadAcidUsableText} of usable energy at 50% versus ${lithium80UsableText} to ${lithium90UsableText} at 80–90%.`,
+          'The usable percentage setting in the calculator models this difference. Enter the figure recommended by your battery manufacturer.',
         ],
       },
       {
         heading: 'Discharge rate affects lead-acid more',
         paragraphs: [
-          'Lead-acid batteries deliver less total energy when discharged quickly (Peukert effect). A battery rated for 100 Ah at a 20-hour discharge rate may only deliver 60-70 Ah if discharged in 2 hours.',
-          'The calculator does not model this effect. If you are using lead-acid and drawing high power relative to battery size, your actual runtime may be shorter than the estimate.',
+          'Lead-acid batteries deliver less total energy when discharged quickly (Peukert effect). A battery rated in Ah at a slow 20-hour discharge rate delivers less energy if discharged over just a couple of hours.',
+          'The calculator uses a steady-average-load model and does not model Peukert’s law. If you use lead-acid with high loads relative to battery size, actual runtime may be shorter than the estimate.',
         ],
       },
       {
         heading: 'Which should you choose?',
         paragraphs: [
-          'For low-draw backup (router and ONT only), either type works. For higher draws (laptop, monitor, fan), lithium generally delivers more usable energy in a lighter package. The calculator helps you compare scenarios regardless of chemistry.',
+          'For low-draw backup (router and fiber modem/ONT only), either chemistry can work. For higher draws (laptop, monitor, fan), lithium typically delivers more usable energy for the same nominal rating and weight. Use the calculator to compare scenarios using your battery’s actual specs.',
         ],
       },
     ],

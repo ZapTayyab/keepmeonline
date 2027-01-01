@@ -1,1 +1,6 @@
-/*          /index.html   200
+# Redirect www to canonical non-www domain (301)
+https://www.keepmeonline.site/* https://keepmeonline.site/:splat 301!
+http://www.keepmeonline.site/* https://keepmeonline.site/:splat 301!
+
+# No SPA catch-all 200 rewrite: every valid route is prerendered to its own HTML file,
+# so unknown paths and unknown blog slugs automatically serve /404.html with HTTP 404.

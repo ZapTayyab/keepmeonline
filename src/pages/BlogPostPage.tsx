@@ -2,25 +2,38 @@ import { ArrowLeft, Clock, Calendar } from 'lucide-react';
 import type { BlogPost } from '@/data/blogPosts';
 import { BLOG_POSTS } from '@/data/blogPosts';
 import { AdSlot } from '@/components/AdSlot';
+import type { Route } from '@/lib/router';
+import { AppLink } from '@/components/AppLink';
 
 interface BlogPostPageProps {
   post: BlogPost;
-  onBack: () => void;
-  onSelectPost: (post: BlogPost) => void;
+  navigate: (route: Route, blogSlug?: string) => void;
 }
 
-export function BlogPostPage({ post, onBack, onSelectPost }: BlogPostPageProps) {
+function formatIsoDateUtc(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  if (!year || !month || !day) return isoDate;
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+export function BlogPostPage({ post, navigate }: BlogPostPageProps) {
   const Icon = post.icon;
   const related = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 3);
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <button
-        onClick={onBack}
-        className="text-sm font-medium text-teal-600 hover:text-teal-700"
+    <article className="mx-auto max-w-3xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28">
+      <AppLink
+        to="/blog"
+        navigate={navigate}
+        className="inline-flex items-center gap-1 text-sm font-medium text-teal-600 hover:text-teal-700"
       >
-        <ArrowLeft className="inline h-4 w-4" aria-hidden="true" /> Back to blog
-      </button>
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to blog
+      </AppLink>
 
       <div className="mt-6 flex items-center gap-2 text-xs text-navy-600/70">
         <span className="rounded-full bg-cream-100 px-2 py-0.5 font-medium text-navy-700">
@@ -29,10 +42,10 @@ export function BlogPostPage({ post, onBack, onSelectPost }: BlogPostPageProps) 
         <span className="flex items-center gap-1">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {post.readTime}
         </span>
-        <span className="flex items-center gap-1">
+        <time dateTime={post.date} className="flex items-center gap-1">
           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-          {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </span>
+          {formatIsoDateUtc(post.date)}
+        </time>
       </div>
 
       <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
@@ -47,7 +60,7 @@ export function BlogPostPage({ post, onBack, onSelectPost }: BlogPostPageProps) 
           <section key={index}>
             <h2 className="text-xl font-semibold text-navy-900">{section.heading}</h2>
             {section.paragraphs.map((para, pIndex) => (
-              <p key={pIndex} className="mt-2 text-navy-700 leading-relaxed">
+              <p key={pIndex} className="mt-2 leading-relaxed text-navy-700">
                 {para}
               </p>
             ))}
@@ -66,10 +79,12 @@ export function BlogPostPage({ post, onBack, onSelectPost }: BlogPostPageProps) 
             {related.map((rel) => {
               const RelIcon = rel.icon;
               return (
-                <button
+                <AppLink
                   key={rel.id}
-                  onClick={() => onSelectPost(rel)}
-                  className="card group p-4 text-left transition hover:border-teal-300"
+                  to="/blog/post"
+                  blogSlug={rel.slug}
+                  navigate={navigate}
+                  className="card group block p-4 text-left transition hover:border-teal-300"
                 >
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
                     <RelIcon className="h-4 w-4" aria-hidden="true" />
@@ -77,7 +92,7 @@ export function BlogPostPage({ post, onBack, onSelectPost }: BlogPostPageProps) 
                   <h3 className="mt-2 text-sm font-semibold text-navy-900 group-hover:text-teal-700">
                     {rel.title}
                   </h3>
-                </button>
+                </AppLink>
               );
             })}
           </div>

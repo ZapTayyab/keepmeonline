@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { battery500RouterOntAc, battery500RouterOntLaptopAc } from '@/data/contentExamples';
+import { formatDuration, formatWatts } from '@/lib/formatting';
 
 interface ExplanationSectionProps {
   id: string;
@@ -14,6 +16,10 @@ export function ExplanationSection({ id, title, children }: ExplanationSectionPr
     </section>
   );
 }
+
+const routerOntRuntime = formatDuration(battery500RouterOntAc.runtimeHours ?? 0);
+const routerOntLoad = formatWatts(battery500RouterOntAc.acLoadW);
+const withLaptopRuntime = formatDuration(battery500RouterOntLaptopAc.runtimeHours ?? 0);
 
 export function ExplanatoryContent() {
   return (
@@ -33,7 +39,7 @@ export function ExplanatoryContent() {
           Watts (W) measure how fast energy is used right now. Watt-hours (Wh) measure the total amount of energy stored. A 10 W router running for 5 hours consumes 50 Wh.
         </p>
         <p>
-          Your battery is rated in Wh (or in volts and amp-hours, which multiply to Wh). Your devices are rated in watts. The calculator divides available Wh by total watts to estimate hours of runtime.
+          Your battery is rated in Wh (or in volts and amp-hours, which multiply to Wh). Your devices are rated in watts. The calculator divides available Wh by battery-side watts to estimate hours of runtime.
         </p>
       </ExplanationSection>
 
@@ -82,7 +88,7 @@ export function ExplanatoryContent() {
 
       <ExplanationSection id="router-vs-office" title="Router-only versus full home-office backup">
         <p>
-          A router and fiber ONT together draw around 18 W. On a 500 Wh battery (80% usable, 10% reserve, 85% inverter efficiency), that runs for roughly 12 hours. Adding a 45 W laptop cuts that dramatically.
+          A router and fiber modem/ONT together draw around {routerOntLoad}. On a 500 Wh battery (80% usable, 10% reserve, 85% inverter efficiency, 0 W idle draw), that runs for {routerOntRuntime}. Adding a 45 W laptop cuts that runtime to {withLaptopRuntime}.
         </p>
         <p>
           The &ldquo;Essential only&rdquo; scenario shows what happens if you keep just the devices you marked essential. The &ldquo;Suggested changes&rdquo; scenario simulates switching off nonessential devices one at a time to show the biggest runtime gains first.
@@ -94,7 +100,7 @@ export function ExplanatoryContent() {
           Check the label on the device or its power adapter. Look for a wattage rating or for volts and amps (V &times; A = W). Note that adapter ratings often describe the maximum the adapter can supply, not the device&rsquo;s actual consumption.
         </p>
         <p>
-          For the most accurate reading, use a plug-in power meter (often called a &ldquo;kill-a-watt&rdquo; meter). This measures real-world draw, which is usually lower than the label rating.
+          For the most accurate reading, use a plug-in power meter (often called a Kill A Watt meter). This measures real-world draw, which is usually lower than the label rating.
         </p>
       </ExplanationSection>
 

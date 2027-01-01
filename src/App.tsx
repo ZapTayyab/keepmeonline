@@ -1,66 +1,66 @@
-import { useRouter } from '@/lib/router';
+import { useEffect } from 'react';
+import { routeToPath, useRouter, type RouteState } from '@/lib/router';
 import { useCalculatorState } from '@/lib/useCalculatorState';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { HomePage } from '@/pages/HomePage';
+import { PortablePowerStationPage } from '@/pages/PortablePowerStationPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
 import { TermsPage } from '@/pages/TermsPage';
 import { ContactPage } from '@/pages/ContactPage';
 import { BlogListPage } from '@/pages/BlogListPage';
 import { BlogPostPage } from '@/pages/BlogPostPage';
-import { BLOG_POSTS, type BlogPost } from '@/data/blogPosts';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { BLOG_POSTS } from '@/data/blogPosts';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
+import { applyPageSeo, getSeoForRoute } from '@/lib/seo';
+import { trackPageView } from '@/lib/tracking';
 
-function App() {
-  const [routeState, navigate] = useRouter();
+interface AppProps {
+  initialRoute?: RouteState;
+}
+
+function App({ initialRoute }: AppProps) {
+  const [routeState, navigate] = useRouter(initialRoute);
   const state = useCalculatorState();
 
   const { route, blogSlug } = routeState;
 
-  const handleSelectPost = (post: BlogPost) => {
-    navigate('/blog/post', post.slug);
-  };
+  const currentPost =
+    route === '/blog/post' && blogSlug
+      ? BLOG_POSTS.find((p) => p.slug === blogSlug) ?? null
+      : null;
 
-  const currentPost = blogSlug
-    ? BLOG_POSTS.find((p) => p.slug === blogSlug) ?? null
-    : null;
+  useEffect(() => {
+    const effectiveState: RouteState =
+      route === '/blog/post' && !currentPost
+        ? { route: '/404', blogSlug: null }
+        : routeState;
+    const seo = getSeoForRoute(effectiveState);
+    applyPageSeo(seo);
+    trackPageView(routeToPath(effectiveState.route, effectiveState.blogSlug), seo.title);
+  }, [routeState, route, currentPost]);
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header currentRoute={route} navigate={navigate} />
       <div className="flex-1">
-        {route === '/' && (
-          <HomePage state={state} navigate={navigate} onSelectPost={handleSelectPost} />
+        {route === '/' && <HomePage state={state} navigate={navigate} />}
+        {route === '/portable-power-station-calculator' && (
+          <PortablePowerStationPage navigate={navigate} />
         )}
-        {route === '/blog' && (
-          <BlogListPage navigate={navigate} onSelectPost={handleSelectPost} />
-        )}
+        {route === '/blog' && <BlogListPage navigate={navigate} />}
         {route === '/blog/post' && currentPost && (
-          <BlogPostPage
-            post={currentPost}
-            onBack={() => navigate('/blog')}
-            onSelectPost={handleSelectPost}
-          />
-        )}
-        {route === '/blog/post' && !currentPost && (
-          <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-            <h1 className="text-2xl font-bold text-navy-900">Article not found</h1>
-            <p className="mt-3 text-navy-600">
-              The article you are looking for does not exist. It may have been moved or removed.
-            </p>
-            <button
-              onClick={() => navigate('/blog')}
-              className="mt-4 btn-primary"
-            >
-              Back to blog
-            </button>
-          </main>
+          <BlogPostPage post={currentPost} navigate={navigate} />
         )}
         {route === '/about' && <AboutPage navigate={navigate} />}
         {route === '/privacy' && <PrivacyPage navigate={navigate} />}
         {route === '/terms' && <TermsPage navigate={navigate} />}
         {route === '/contact' && <ContactPage navigate={navigate} />}
+        {(route === '/404' || (route === '/blog/post' && !currentPost)) && (
+          <NotFoundPage navigate={navigate} />
+        )}
       </div>
       <Footer navigate={navigate} />
       <CookieConsentBanner navigate={navigate} />

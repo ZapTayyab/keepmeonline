@@ -12,7 +12,7 @@ export interface DevicePreset {
 
 export const DEVICE_PRESETS: DevicePreset[] = [
   { name: 'Wi-Fi router', watts: 10, quantity: 1, dutyPercent: 100, path: 'ac', essential: true, enabled: true },
-  { name: 'Fiber ONT/modem', watts: 8, quantity: 1, dutyPercent: 100, path: 'ac', essential: true, enabled: true },
+  { name: 'Fiber modem/ONT', watts: 8, quantity: 1, dutyPercent: 100, path: 'ac', essential: true, enabled: true },
   { name: 'Laptop', watts: 45, quantity: 1, dutyPercent: 100, path: 'ac', essential: false, enabled: true },
   { name: 'Monitor', watts: 25, quantity: 1, dutyPercent: 100, path: 'ac', essential: false, enabled: false },
   { name: 'LED light', watts: 9, quantity: 1, dutyPercent: 100, path: 'ac', essential: false, enabled: false },
@@ -22,6 +22,7 @@ export const DEVICE_PRESETS: DevicePreset[] = [
 
 export interface CapacityPreset {
   label: string;
+  hint: string;
   mode: 'wh' | 'voltAmpHour';
   wh?: number;
   voltage?: number;
@@ -29,10 +30,23 @@ export interface CapacityPreset {
 }
 
 export const CAPACITY_PRESETS: CapacityPreset[] = [
-  { label: '300 Wh', mode: 'wh', wh: 300 },
-  { label: '500 Wh', mode: 'wh', wh: 500 },
-  { label: '1,000 Wh', mode: 'wh', wh: 1000 },
-  { label: '12 V × 100 Ah', mode: 'voltAmpHour', voltage: 12, ah: 100 },
+  { label: '300 Wh', hint: 'Small UPS', mode: 'wh', wh: 300 },
+  { label: '500 Wh', hint: 'Mid station', mode: 'wh', wh: 500 },
+  { label: '1,000 Wh', hint: 'Large station', mode: 'wh', wh: 1000 },
+  { label: '12 V × 100 Ah', hint: 'Deep-cycle', mode: 'voltAmpHour', voltage: 12, ah: 100 },
+];
+
+export interface ChemistryPreset {
+  id: string;
+  label: string;
+  usablePercent: string;
+  note: string;
+}
+
+export const CHEMISTRY_PRESETS: ChemistryPreset[] = [
+  { id: 'lithium', label: 'Lithium / Power station', usablePercent: '80', note: 'Default example' },
+  { id: 'lifepo4', label: 'LiFePO4', usablePercent: '90', note: 'Common spec' },
+  { id: 'lead-acid', label: 'Lead-acid / AGM', usablePercent: '50', note: 'Shallow discharge' },
 ];
 
 export const TARGET_SHORTCUTS = [1, 2, 4, 8];

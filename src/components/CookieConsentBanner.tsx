@@ -1,41 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Route } from '@/lib/router';
+import { AppLink } from '@/components/AppLink';
+import {
+  getStoredConsent,
+  setStoredConsent,
+  subscribeOpenConsentBanner,
+} from '@/lib/consent';
+import { applyTrackingConsent } from '@/lib/tracking';
 
 interface CookieConsentBannerProps {
   navigate: (route: Route) => void;
 }
 
-const STORAGE_KEY = 'kmo_cookie_consent_v1';
-
 export function CookieConsentBanner({ navigate }: CookieConsentBannerProps) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    try {
-      const consent = localStorage.getItem(STORAGE_KEY);
-      if (!consent) {
-        setShow(true);
-      }
-    } catch {
-      // If local storage is disabled or throws, do not block UI
+    const existing = getStoredConsent();
+    if (!existing) {
+      setShow(true);
+    } else {
+      applyTrackingConsent(existing);
     }
+    return subscribeOpenConsentBanner(() => setShow(true));
   }, []);
 
   const handleAccept = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, 'accepted');
-    } catch {
-      // ignore
-    }
+    setStoredConsent('accepted');
+    applyTrackingConsent('accepted');
     setShow(false);
   };
 
   const handleDecline = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, 'declined');
-    } catch {
-      // ignore
-    }
+    setStoredConsent('declined');
+    applyTrackingConsent('declined');
     setShow(false);
   };
 
@@ -45,36 +43,39 @@ export function CookieConsentBanner({ navigate }: CookieConsentBannerProps) {
     <div
       role="region"
       aria-label="Cookie consent banner"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-navy-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:p-5"
+      className="no-print fixed bottom-0 left-0 right-0 z-50 border-t border-navy-900/15 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:p-5"
     >
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <p className="text-xs text-navy-700 sm:text-sm">
-          We use cookies and third-party services to analyze traffic and serve relevant advertisements. 
-          See our{' '}
-          <button
-            onClick={() => navigate('/privacy')}
-            className="text-teal-700 underline font-medium hover:text-teal-800"
+          We keep analytics and advertising scripts off until you opt in. Accept to allow Google Analytics (and Google AdSense when enabled) to use cookies. See our{' '}
+          <AppLink
+            to="/privacy"
+            navigate={navigate}
+            className="font-medium text-teal-700 underline hover:text-teal-800"
           >
             Privacy Policy
-          </button>{' '}
+          </AppLink>{' '}
           and{' '}
-          <button
-            onClick={() => navigate('/terms')}
-            className="text-teal-700 underline font-medium hover:text-teal-800"
+          <AppLink
+            to="/terms"
+            navigate={navigate}
+            className="font-medium text-teal-700 underline hover:text-teal-800"
           >
             Terms of Service
-          </button>.
+          </AppLink>.
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <button
+            type="button"
             onClick={handleDecline}
-            className="rounded-md border border-navy-900/20 px-3 py-1.5 text-xs font-medium text-navy-700 hover:bg-cream-100 transition-colors"
+            className="rounded-md border border-navy-900/20 px-3 py-1.5 text-xs font-medium text-navy-700 transition-colors hover:bg-cream-100"
           >
             Decline Non-Essential
           </button>
           <button
+            type="button"
             onClick={handleAccept}
-            className="rounded-md bg-teal-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-teal-700 transition-colors"
+            className="rounded-md bg-teal-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
           >
             Accept All
           </button>

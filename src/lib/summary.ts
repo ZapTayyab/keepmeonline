@@ -34,7 +34,7 @@ export function buildResultSummary(scenarios: ScenarioSet): string {
       : 'Essential devices only: no essential devices selected';
 
   return [
-    'Keep Me Online power-cut estimate (planning estimate only)',
+    'Keep Me Online power outage estimate (planning estimate only)',
     `Battery: ${batteryLabel}`,
     `Target outage: ${formatDuration(current.input.targetHours)}`,
     `Current setup: ${describeRuntime(current)} (${describeStatus(current.status)})`,

@@ -5,13 +5,13 @@ export function AboutPage({ navigate }: { navigate: (route: Route) => void }) {
   return (
     <PageLayout
       title="About Keep Me Online"
-      description="A free, privacy-first power-cut backup planner."
+      description="A free, privacy-first power outage backup planner."
       navigate={navigate}
     >
       <section>
         <h2 className="text-xl font-semibold text-navy-900">Purpose</h2>
         <p className="mt-2">
-          Keep Me Online helps remote workers, students, and households estimate whether their battery backup can keep their internet and essential devices running during a power outage. The main question it answers: &ldquo;Will my router, laptop, and essentials last through this power cut?&rdquo;
+          Keep Me Online helps remote workers, students, and households estimate whether their battery backup can keep their internet and essential devices running during a power outage. The main question it answers: &ldquo;Will my router, laptop, and essentials last through this outage?&rdquo;
         </p>
       </section>
 
@@ -25,7 +25,7 @@ export function AboutPage({ navigate }: { navigate: (route: Route) => void }) {
       <section>
         <h2 className="text-xl font-semibold text-navy-900">Limitations</h2>
         <p className="mt-2">This simplified model does not account for:</p>
-        <ul className="mt-2 list-disc pl-5 space-y-1">
+        <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Lead-acid discharge-rate effects (Peukert&rsquo;s law).</li>
           <li>Battery aging and capacity loss over time.</li>
           <li>Temperature effects on battery chemistry.</li>

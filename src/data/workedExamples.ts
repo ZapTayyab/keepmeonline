@@ -38,20 +38,20 @@ function buildExample(
 export const WORKED_EXAMPLES: WorkedExample[] = [
   buildExample(
     'router-ont',
-    'Example 1: Router plus fiber ONT',
+    'Example 1: Router plus fiber modem/ONT',
     'A 500 Wh battery powering only the internet equipment, with the default 80% usable share and 10% reserve.',
     [
       acDevice('router', 'Wi-Fi router', 10, true),
-      acDevice('ont', 'Fiber ONT/modem', 8, true),
+      acDevice('ont', 'Fiber modem/ONT', 8, true),
     ]
   ),
   buildExample(
     'router-ont-laptop',
-    'Example 2: Router, ONT, and laptop',
+    'Example 2: Router, fiber modem/ONT, and laptop',
     'The same battery with a 45 W laptop added. The laptop draw is the largest factor in the shorter runtime.',
     [
       acDevice('router', 'Wi-Fi router', 10, true),
-      acDevice('ont', 'Fiber ONT/modem', 8, true),
+      acDevice('ont', 'Fiber modem/ONT', 8, true),
       acDevice('laptop', 'Laptop', 45, false),
     ]
   ),

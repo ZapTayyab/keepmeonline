@@ -1,134 +1,135 @@
-import { useState } from 'react';
-import { ChevronDown, TrendingUp, PowerOff } from 'lucide-react';
+import { Star, Power, TrendingUp, CheckCircle2, AlertCircle } from 'lucide-react';
 import type { CalculationInput } from '@/types/calculator';
-import { buildScenarios, type ScenarioSet } from '@/lib/scenarios';
-import { ResultCard } from './ResultCard';
-import { formatDuration } from '@/lib/formatting';
+import { buildScenarios } from '@/lib/scenarios';
+import { getDeviceIcon } from '@/lib/deviceIcons';
+import { formatDuration, formatWatts } from '@/lib/formatting';
 
 interface ScenarioComparisonProps {
   input: CalculationInput;
+  onDisableDevice: (id: string) => void;
 }
 
-type Tab = 'current' | 'essentials' | 'suggested';
+export function ScenarioComparison({ input, onDisableDevice }: ScenarioComparisonProps) {
+  const scenarios = buildScenarios(input);
+  const { current, essentials, essentialCount, suggestions } = scenarios;
 
-export function ScenarioComparison({ input }: ScenarioComparisonProps) {
-  const [tab, setTab] = useState<Tab>('current');
-  const scenarios: ScenarioSet = buildScenarios(input);
-
-  const tabs: Array<{ key: Tab; label: string }> = [
-    { key: 'current', label: 'Current setup' },
-    { key: 'essentials', label: 'Essential only' },
-    { key: 'suggested', label: 'Suggested changes' },
-  ];
+  const currentHours = current.runtimeHours;
+  const essentialHours = essentials.runtimeHours;
+  const extraHours =
+    currentHours !== null && essentialHours !== null
+      ? essentialHours - currentHours
+      : null;
 
   return (
-    <div className="card p-5">
-      <h3 className="text-base font-semibold text-navy-900">Compare scenarios</h3>
-
-      <div className="mt-3 flex gap-1 rounded-lg bg-cream-100 p-1">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={`flex-1 rounded-md px-2 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition text-center ${
-              tab === t.key ? 'bg-white text-navy-900 shadow-sm' : 'text-navy-600 hover:text-navy-900'
-            }`}
-            aria-pressed={tab === t.key}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4">
-        {tab === 'current' && <ResultCard result={scenarios.current} />}
-
-        {tab === 'essentials' && (
-          <div>
-            <ResultCard result={scenarios.essentials} />
-            {scenarios.essentialCount === 0 && (
-              <p className="mt-3 text-sm text-navy-600">
-                No essential devices are selected. Mark devices as essential to see this scenario.
-              </p>
-            )}
-          </div>
-        )}
-
-        {tab === 'suggested' && (
-          <div>
-            <SuggestedChanges scenarios={scenarios} />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SuggestedChanges({ scenarios }: { scenarios: ScenarioSet }) {
-  const { current, suggestions } = scenarios;
-
-  if (current.status === 'meets') {
-    return (
-      <div className="rounded-xl border border-teal-200 bg-teal-50 p-4">
-        <p className="text-sm text-teal-800">
-          Your current setup already meets the target. The suggestions below are optional ways to increase your buffer.
+    <div className="card p-5 space-y-4">
+      <div>
+        <h3 className="text-base font-semibold text-navy-900">How to last longer</h3>
+        <p className="mt-0.5 text-xs text-navy-600">
+          Compare all turned-on gear against just your starred must-keep devices.
         </p>
       </div>
-    );
-  }
 
-  if (suggestions.length === 0) {
-    if (scenarios.essentialCount === 0 || current.batteryDrawW <= 0) {
-      return (
-        <p className="text-sm text-navy-600">
-          {current.batteryDrawW <= 0
-            ? 'Add or enable a device to see suggestions.'
-            : 'All enabled devices are marked essential. There are no nonessential devices to switch off.'}
-        </p>
-      );
-    }
-    return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p className="text-sm text-amber-700">
-          Removing nonessential devices is not enough under the current assumptions. Consider a larger battery or a longer target.
-        </p>
-        {current.requiredUsableWh !== null && (
-          <p className="mt-2 text-xs text-amber-600">
-            Required usable energy for your target: {Math.round(current.requiredUsableWh)} Wh (before reserve).
+      {/* Compact side-by-side comparison */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="rounded-xl border border-navy-900/10 bg-cream-50/70 p-3">
+          <p className="text-[11px] font-medium text-navy-600">
+            All on
           </p>
-        )}
-      </div>
-    );
-  }
+          <p className="mt-1 tabular-nums text-lg font-bold text-navy-900">
+            {current.status === 'no-load' ? '—' : formatDuration(currentHours ?? 0)}
+          </p>
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-navy-600">
+            {current.status === 'meets' ? (
+              <>
+                <CheckCircle2 className="h-3 w-3 text-teal-600" aria-hidden="true" />
+                Meets goal
+              </>
+            ) : current.status === 'no-load' ? (
+              'No load'
+            ) : (
+              <>
+                <AlertCircle className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                Under goal
+              </>
+            )}
+          </p>
+        </div>
 
-  return (
-    <ul className="space-y-2">
-      {suggestions.map((suggestion) => (
-        <li
-          key={suggestion.device.id}
-          className="flex items-center justify-between gap-3 rounded-lg border border-navy-900/10 bg-white p-3"
-        >
-          <div className="flex items-center gap-2 text-sm">
-            <PowerOff className="h-4 w-4 text-navy-600/60" aria-hidden="true" />
-            <span className="font-medium text-navy-900">{suggestion.device.name}</span>
-          </div>
-          <div className="text-right text-sm">
-            <div className="flex items-center gap-1 font-medium text-teal-700">
-              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-              {suggestion.improvementHours !== null
-                ? `+${formatDuration(suggestion.improvementHours)}`
-                : '—'}
-            </div>
-            <div className="text-xs text-navy-600">
-              saves {Math.round(suggestion.batteryDrawSavedW)} W draw
-            </div>
-          </div>
-        </li>
-      ))}
-      <li className="pt-1">
-        <ResultCard result={suggestions[suggestions.length - 1].result} />
-      </li>
-    </ul>
+        <div className="rounded-xl border border-amber-400/40 bg-amber-50/70 p-3">
+          <p className="flex items-center gap-1 text-[11px] font-medium text-amber-700">
+            <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
+            Must-keep only
+          </p>
+          <p className="mt-1 tabular-nums text-lg font-bold text-navy-900">
+            {essentialCount === 0 || essentials.status === 'no-load'
+              ? '—'
+              : formatDuration(essentialHours ?? 0)}
+          </p>
+          <p className="mt-0.5 tabular-nums text-[11px] font-medium text-teal-700">
+            {essentialCount === 0
+              ? 'Star a device'
+              : extraHours !== null && extraHours > 0.01
+                ? `+${formatDuration(extraHours)} longer`
+                : 'Same runtime'}
+          </p>
+        </div>
+      </div>
+
+      {/* Interactive one-click switch-off tips */}
+      {suggestions.length > 0 ? (
+        <div className="space-y-2 border-t border-navy-900/10 pt-3.5">
+          <p className="text-xs font-semibold text-navy-800">
+            {current.status === 'meets'
+              ? 'Optional ways to stretch your battery further:'
+              : 'Biggest power drains you can turn off:'}
+          </p>
+          <ul className="space-y-2">
+            {suggestions.map((suggestion) => {
+              const Icon = getDeviceIcon(suggestion.device.name);
+              return (
+                <li
+                  key={suggestion.device.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-navy-900/10 bg-white px-3 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cream-100 text-navy-600">
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-navy-900">
+                        {suggestion.device.name}
+                      </p>
+                      <p className="flex items-center gap-1 tabular-nums text-[11px] font-medium text-teal-700">
+                        <TrendingUp className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        {suggestion.improvementHours !== null
+                          ? `+${formatDuration(suggestion.improvementHours)}`
+                          : '—'}{' '}
+                        · saves {formatWatts(suggestion.batteryDrawSavedW)}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDisableDevice(suggestion.device.id)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-navy-900/15 bg-cream-50 px-2.5 py-1.5 text-xs font-medium text-navy-700 transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-800"
+                  >
+                    <Power className="h-3 w-3" aria-hidden="true" />
+                    Turn off
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        current.status !== 'no-load' && (
+          <p className="border-t border-navy-900/10 pt-3 text-xs text-navy-600">
+            {current.status === 'meets'
+              ? 'All turned-on devices are marked must-keep, and you already meet your goal.'
+              : 'No optional devices left to turn off. Try a larger battery or a shorter target.'}
+          </p>
+        )
+      )}
+    </div>
   );
 }

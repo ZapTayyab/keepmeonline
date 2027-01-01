@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "start": "vite preview",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build && vite build --ssr src/entry-prerender.tsx --outDir .prerender && node scripts/prerender.mjs",
+    "start": "vite preview --host 0.0.0.0 --port 3000",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {

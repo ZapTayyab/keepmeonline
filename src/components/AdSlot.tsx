@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react';
+import { siteConfig } from '@/config/site';
+import { getStoredConsent, subscribeConsent, type ConsentChoice } from '@/lib/consent';
+
 interface AdSlotProps {
   slotId: string;
   className?: string;
@@ -13,25 +17,20 @@ const FORMAT_DIMENSIONS: Record<string, { minHeight: string; label: string }> = 
 
 /**
  * Reusable ad slot, AdSense-ready. Disabled by default.
- *
- * When VITE_ADS_ENABLED is "true":
- * - In development: shows a clearly labeled placeholder that reserves space.
- * - In production: renders a container ready for AdSense script injection.
- *
- * When disabled (default): renders nothing.
- *
- * To enable real ads, set VITE_ADS_ENABLED=true and configure your
- * AdSense publisher ID in the environment. Review privacy disclosures
- * and consent requirements before enabling ads.
+ * Only renders when siteConfig.adsEnabled is true (VITE_ADS_ENABLED="true")
+ * AND the user has accepted cookies in the consent banner.
  */
 export function AdSlot({ slotId, className = '', format = 'leaderboard' }: AdSlotProps) {
-  const isDev = import.meta.env.DEV;
-  const isAdsEnabled = Boolean(
-    (import.meta.env.VITE_ADS_ENABLED ?? '') === 'true'
-  );
+  const [consent, setConsent] = useState<ConsentChoice | null>(null);
 
-  if (!isAdsEnabled) return null;
+  useEffect(() => {
+    setConsent(getStoredConsent());
+    return subscribeConsent(setConsent);
+  }, []);
 
+  if (!siteConfig.adsEnabled || consent !== 'accepted') return null;
+
+  const isDev = Boolean(import.meta.env?.DEV);
   const dims = FORMAT_DIMENSIONS[format] ?? FORMAT_DIMENSIONS.leaderboard;
 
   if (!isDev) {
@@ -39,6 +38,7 @@ export function AdSlot({ slotId, className = '', format = 'leaderboard' }: AdSlo
       <div
         data-ad-slot={slotId}
         data-ad-format={format}
+        data-ad-client={siteConfig.adSenseClientId}
         className={`ad-container ${className}`}
         style={{ minHeight: dims.minHeight }}
         aria-hidden="true"
@@ -58,9 +58,6 @@ export function AdSlot({ slotId, className = '', format = 'leaderboard' }: AdSlo
         </p>
         <p className="mt-1 text-xs text-navy-600/40">
           {dims.label} · {slotId}
-        </p>
-        <p className="mt-1 text-xs text-navy-600/30">
-          Enable VITE_ADS_ENABLED to activate
         </p>
       </div>
     </div>

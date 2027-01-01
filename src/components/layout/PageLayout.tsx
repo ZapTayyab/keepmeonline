@@ -1,4 +1,5 @@
 import type { Route } from '@/lib/router';
+import { AppLink } from '@/components/AppLink';
 
 interface PageHeaderProps {
   title: string;
@@ -8,12 +9,13 @@ interface PageHeaderProps {
 
 function BackLink({ navigate }: { navigate: (route: Route) => void }) {
   return (
-    <button
-      onClick={() => navigate('/')}
+    <AppLink
+      to="/"
+      navigate={navigate}
       className="text-sm font-medium text-teal-600 hover:text-teal-700"
     >
       ← Back to calculator
-    </button>
+    </AppLink>
   );
 }
 

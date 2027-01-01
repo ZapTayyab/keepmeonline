@@ -1,93 +1,136 @@
 import type { Route } from '@/lib/router';
 import { PageLayout } from '@/components/layout/PageLayout';
+import { AppLink } from '@/components/AppLink';
+import { siteConfig } from '@/config/site';
+import { openConsentBanner } from '@/lib/consent';
 
 export function PrivacyPage({ navigate }: { navigate: (route: Route) => void }) {
+  const email = siteConfig.contactEmail;
+
   return (
     <PageLayout
       title="Privacy Policy"
-      description="How Keep Me Online handles your data, cookies, and privacy."
+      description="How Keep Me Online handles your data, cookies, Google Analytics, and Google AdSense."
       navigate={navigate}
     >
       <section>
         <h2 className="text-xl font-semibold text-navy-900">1. Overview</h2>
         <p className="mt-2 text-navy-600">
-          Keep Me Online values your privacy. We are committed to transparency regarding any data we handle or that third-party service providers collect when you visit our website.
+          Keep Me Online respects your privacy. This policy explains what stays on your device, what optional third-party services we use, and how you control consent.
         </p>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-navy-900">2. No Account & Browser-Side Calculations</h2>
+        <h2 className="text-xl font-semibold text-navy-900">2. No Account &amp; Browser-Side Calculations</h2>
         <p className="mt-2 text-navy-600">
-          Keep Me Online does not require an account or registration. All calculations, battery calculations, device wattages, and runtime projections are computed entirely inside your web browser. We never send your entered data to our server.
+          Keep Me Online does not require an account or registration. All calculations, battery sizing, device wattages, and runtime estimates run entirely inside your web browser. We do not send the values you enter to our server.
         </p>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-navy-900">3. Local Storage</h2>
         <p className="mt-2 text-navy-600">
-          Your saved equipment lists and settings are stored locally on your device via HTML5 Local Storage so your setup persists across page reloads. This information never leaves your device and can be cleared at any time using the &ldquo;Clear saved settings&rdquo; button on the calculator or through your browser settings.
+          Your saved equipment list and calculator settings are stored locally in your browser&rsquo;s Local Storage so your setup persists across reloads. Your cookie consent choice is also stored locally. You can clear saved calculator settings at any time with the &ldquo;Clear saved settings&rdquo; button or through your browser settings.
         </p>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-navy-900">4. Cookies & Third-Party Advertising</h2>
+        <h2 className="text-xl font-semibold text-navy-900">4. Cookie Consent &amp; Opt-In Controls</h2>
         <p className="mt-2 text-navy-600">
-          To maintain Keep Me Online as a free resource, we may display advertisements served by third-party advertising partners, including <strong>Google AdSense</strong>, <strong>PropellerAds</strong>, or <strong>Adsterra</strong>.
+          Non-essential tracking scripts for Google Analytics and Google AdSense are <strong>not loaded</strong> until you choose &ldquo;Accept All&rdquo; in our cookie consent banner. If you choose &ldquo;Decline Non-Essential,&rdquo; those scripts remain blocked and the calculator works in full.
         </p>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-navy-600">
-          <li>
-            <strong>Google AdSense:</strong> Google, as a third-party vendor, uses cookies (including the DoubleClick cookie) to serve ads based on your prior visits to this and other websites. You may opt out of personalized advertising by visiting{' '}
-            <a
-              href="https://www.google.com/settings/ads"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-teal-600 underline hover:text-teal-700"
-            >
-              Google Ads Settings
-            </a>{' '}
-            or{' '}
-            <a
-              href="https://www.aboutads.info"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-teal-600 underline hover:text-teal-700"
-            >
-              aboutads.info
-            </a>.
-          </li>
-          <li>
-            <strong>Adsterra & PropellerAds:</strong> Third-party ad networks may use cookies, web beacons, or unique device identifiers to deliver targeted advertisements and measure campaign effectiveness.
-          </li>
-          <li>
-            <strong>Cookie Management:</strong> You can choose to accept or decline cookies using our consent banner or by adjusting your browser cookie settings. Disabling cookies will not affect the core functionality of the battery calculator.
-          </li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-navy-900">5. Hosting & Server Logs</h2>
         <p className="mt-2 text-navy-600">
-          Like virtually all web hosts (e.g., Cloudflare, Vercel, Netlify), our hosting providers automatically log standard HTTP requests (such as your IP address, browser user-agent, date/time stamp, and referring URL) for server security, DDoS defense, and infrastructure diagnostics.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-navy-900">6. CCPA & GDPR Privacy Rights</h2>
-        <p className="mt-2 text-navy-600">
-          Depending on your location (such as the European Economic Area or California), you may have rights under the GDPR or CCPA regarding personal data, including the right to request deletion or opt out of the sale or sharing of personal information. Since we do not collect personal identities, emails, or names, our third-party ad vendors handle cookie-level compliance in accordance with industry consent frameworks.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-navy-900">7. Contact Information</h2>
-        <p className="mt-2 text-navy-600">
-          If you have questions about this Privacy Policy, please reach out via our{' '}
+          You can review or change your choice at any time:{' '}
           <button
-            onClick={() => navigate('/contact')}
-            className="text-teal-600 underline hover:text-teal-700 font-medium"
+            type="button"
+            onClick={openConsentBanner}
+            className="font-medium text-teal-600 underline hover:text-teal-700"
+          >
+            Open cookie settings
+          </button>.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">5. Google Analytics</h2>
+        <p className="mt-2 text-navy-600">
+          If you opt in, we use Google Analytics 4 (measurement ID <code className="rounded bg-cream-100 px-1 py-0.5 text-xs">{siteConfig.gaMeasurementId}</code>) to understand overall traffic and which pages are most helpful. Google Analytics uses cookies and collects usage data such as pages visited, approximate region, device/browser type, and referral source. We configure IP anonymization where supported. You can learn more about Google&rsquo;s practices at{' '}
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-600 underline hover:text-teal-700"
+          >
+            policies.google.com/privacy
+          </a>{' '}
+          or install the{' '}
+          <a
+            href="https://tools.google.com/dlpage/gaoptout"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-600 underline hover:text-teal-700"
+          >
+            Google Analytics Opt-out Browser Add-on
+          </a>.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">6. Google AdSense &amp; Advertising</h2>
+        <p className="mt-2 text-navy-600">
+          To keep Keep Me Online free, we may display advertisements through <strong>Google AdSense</strong> when advertising is enabled and you have opted in via the consent banner. Google uses cookies to serve ads based on your prior visits to this and other websites. You may manage or opt out of personalized advertising via{' '}
+          <a
+            href="https://www.google.com/settings/ads"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-600 underline hover:text-teal-700"
+          >
+            Google Ads Settings
+          </a>{' '}
+          or{' '}
+          <a
+            href="https://www.aboutads.info/choices/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-600 underline hover:text-teal-700"
+          >
+            aboutads.info/choices
+          </a>.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">7. Hosting &amp; Server Logs</h2>
+        <p className="mt-2 text-navy-600">
+          Like other static websites, our hosting provider automatically records standard HTTP request logs (such as IP address, browser user-agent, timestamp, and referring URL) for security, reliability, and abuse prevention.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">8. Your Privacy Rights</h2>
+        <p className="mt-2 text-navy-600">
+          Depending on where you live (including the United States, Canada, the United Kingdom, the European Economic Area, and Australia), you may have rights under applicable privacy laws such as CCPA/CPRA, PIPEDA, UK GDPR, EU GDPR, or the Australian Privacy Principles. Because we do not maintain user accounts or collect names, emails, or calculator entries on our server, you can exercise control directly through our cookie settings, browser controls, and the Google opt-out links above.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">9. Contact</h2>
+        <p className="mt-2 text-navy-600">
+          Questions about this Privacy Policy can be sent to{' '}
+          <a
+            href={`mailto:${email}`}
+            className="font-medium text-teal-600 underline hover:text-teal-700"
+          >
+            {email}
+          </a>{' '}
+          or through our{' '}
+          <AppLink
+            to="/contact"
+            navigate={navigate}
+            className="font-medium text-teal-600 underline hover:text-teal-700"
           >
             Contact page
-          </button>.
+          </AppLink>.
         </p>
       </section>
     </PageLayout>

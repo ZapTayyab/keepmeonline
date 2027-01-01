@@ -9,35 +9,27 @@ export function ContactPage({ navigate }: { navigate: (route: Route) => void }) 
   return (
     <PageLayout
       title="Contact"
-      description="Get in touch about Keep Me Online."
+      description="Questions, feedback, or corrections for Keep Me Online."
       navigate={navigate}
     >
-      {email ? (
-        <section>
-          <h2 className="text-xl font-semibold text-navy-900">Email</h2>
-          <p className="mt-2">
-            You can reach us at{' '}
-            <a
-              href={`mailto:${email}`}
-              className="font-medium text-teal-600 hover:text-teal-700 inline-flex items-center gap-1"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              {email}
-            </a>
-          </p>
-        </section>
-      ) : (
-        <section>
-          <h2 className="text-xl font-semibold text-navy-900">Contact</h2>
-          <p className="mt-2">
-            A public contact address has not yet been added. Please check back later, or refer to the README for instructions on how to configure a contact method before launch.
-          </p>
-        </section>
-      )}
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">Email</h2>
+        <p className="mt-2">
+          For questions about the calculator, bug reports, formula feedback, or business inquiries, email us at{' '}
+          <a
+            href={`mailto:${email}`}
+            className="inline-flex items-center gap-1 font-medium text-teal-600 hover:text-teal-700"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            {email}
+          </a>.
+        </p>
+      </section>
 
-      <section className="rounded-lg border border-navy-900/10 bg-cream-100 p-4">
-        <p className="text-sm text-navy-600">
-          This page does not include a contact form. A real contact method should be configured before the site is publicly launched.
+      <section>
+        <h2 className="text-xl font-semibold text-navy-900">What to include</h2>
+        <p className="mt-2 text-navy-600">
+          If you are reporting a calculation issue, feel free to paste a link from the calculator&rsquo;s &ldquo;Share link&rdquo; button or include your battery Wh/V/Ah values, efficiency settings, and device list so we can reproduce the result.
         </p>
       </section>
     </PageLayout>
