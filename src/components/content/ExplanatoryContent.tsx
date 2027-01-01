@@ -91,7 +91,7 @@ export function ExplanatoryContent() {
           A router and fiber modem/ONT together draw around {routerOntLoad}. On a 500 Wh battery (80% usable, 10% reserve, 85% inverter efficiency, 0 W idle draw), that runs for {routerOntRuntime}. Adding a 45 W laptop cuts that runtime to {withLaptopRuntime}.
         </p>
         <p>
-          The &ldquo;Essential only&rdquo; scenario shows what happens if you keep just the devices you marked essential. The &ldquo;Suggested changes&rdquo; scenario simulates switching off nonessential devices one at a time to show the biggest runtime gains first.
+          The &ldquo;All on&rdquo; view shows runtime with every switched-on device running, while &ldquo;Must-keep only&rdquo; shows what happens if you keep just the devices you starred as Must-keep. Under &ldquo;How to last longer,&rdquo; the calculator lists the biggest power drains you can turn off first with one-click &ldquo;Turn off&rdquo; buttons.
         </p>
       </ExplanationSection>
 

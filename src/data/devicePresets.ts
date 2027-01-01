@@ -44,9 +44,14 @@ export interface ChemistryPreset {
 }
 
 export const CHEMISTRY_PRESETS: ChemistryPreset[] = [
-  { id: 'lithium', label: 'Lithium / Power station', usablePercent: '80', note: 'Default example' },
-  { id: 'lifepo4', label: 'LiFePO4', usablePercent: '90', note: 'Common spec' },
-  { id: 'lead-acid', label: 'Lead-acid / AGM', usablePercent: '50', note: 'Shallow discharge' },
+  { id: 'lithium', label: 'Lithium / Power station', usablePercent: '80', note: 'Editable default' },
+  { id: 'lifepo4', label: 'Lithium (LiFePO4)', usablePercent: '80', note: 'Editable default' },
+  { id: 'lead-acid', label: 'Lead-acid / AGM', usablePercent: '50', note: 'Editable default' },
+];
+
+export const DEEP_CYCLE_BATTERY_TYPES: ChemistryPreset[] = [
+  { id: 'lead-acid', label: 'Lead-acid', usablePercent: '50', note: 'Defaults to 50% usable' },
+  { id: 'lifepo4', label: 'Lithium (LiFePO4)', usablePercent: '80', note: 'Defaults to 80% usable' },
 ];
 
 export const TARGET_SHORTCUTS = [1, 2, 4, 8];

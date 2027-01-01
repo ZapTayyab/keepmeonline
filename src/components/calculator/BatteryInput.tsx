@@ -1,6 +1,6 @@
 import { BatteryCharging } from 'lucide-react';
 import type { FormState, CapacityMode, FormErrors } from '@/types/calculator';
-import { CAPACITY_PRESETS } from '@/data/devicePresets';
+import { CAPACITY_PRESETS, DEEP_CYCLE_BATTERY_TYPES } from '@/data/devicePresets';
 import { parseNumber } from '@/lib/validation';
 import { energyFromVoltageAh } from '@/lib/calculations';
 import { formatWh } from '@/lib/formatting';
@@ -24,6 +24,16 @@ export function BatteryInput({ form, errors, updateForm }: BatteryInputProps) {
       ahText: ah !== undefined ? String(ah) : prev.ahText,
     }));
 
+  const selectDeepCycleType = (usablePercent: string) =>
+    updateForm((prev) => ({
+      ...prev,
+      capacityMode: 'voltAmpHour',
+      voltageText: '12',
+      ahText: '100',
+      usageMode: 'percent',
+      usablePercentText: usablePercent,
+    }));
+
   const isPresetActive = (preset: (typeof CAPACITY_PRESETS)[number]) => {
     if (preset.mode !== form.capacityMode) return false;
     if (preset.mode === 'wh') return form.whText.trim() === String(preset.wh);
@@ -32,6 +42,11 @@ export function BatteryInput({ form, errors, updateForm }: BatteryInputProps) {
       form.ahText.trim() === String(preset.ah)
     );
   };
+
+  const is12v100ahActive =
+    form.capacityMode === 'voltAmpHour' &&
+    form.voltageText.trim() === '12' &&
+    form.ahText.trim() === '100';
 
   const parsedV = parseNumber(form.voltageText);
   const parsedAh = parseNumber(form.ahText);
@@ -78,6 +93,73 @@ export function BatteryInput({ form, errors, updateForm }: BatteryInputProps) {
           );
         })}
       </div>
+
+      {/* Explicit battery type prompt for 12 V × 100 Ah preset */}
+      {is12v100ahActive && (
+        <div
+          className="mt-4 rounded-xl border border-teal-200 bg-teal-50/70 p-4"
+          role="group"
+          aria-labelledby="battery-type-heading"
+        >
+          <p id="battery-type-heading" className="text-sm font-semibold text-navy-900">
+            Which battery type is your 12 V × 100 Ah battery?
+          </p>
+          <p className="mt-0.5 text-xs text-navy-600">
+            This sets the default usable battery percentage. You can edit it anytime here or in optional settings.
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {DEEP_CYCLE_BATTERY_TYPES.map((type) => {
+              const selected =
+                form.usageMode === 'percent' &&
+                form.usablePercentText.trim() === type.usablePercent;
+              return (
+                <button
+                  key={type.id}
+                  type="button"
+                  onClick={() => selectDeepCycleType(type.usablePercent)}
+                  aria-pressed={selected}
+                  className={`rounded-xl border px-3.5 py-2.5 text-left transition ${
+                    selected
+                      ? 'border-teal-600 bg-white text-teal-900 ring-1 ring-teal-600/25 shadow-sm'
+                      : 'border-navy-900/10 bg-white/75 text-navy-800 hover:border-teal-400 hover:bg-white'
+                  }`}
+                >
+                  <span className="block text-sm font-semibold">{type.label}</span>
+                  <span className="block text-xs text-navy-600">{type.note}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-teal-200/70 pt-3">
+            <label htmlFor="preset-usable-percent" className="text-xs font-medium text-navy-700">
+              Usable battery share:
+            </label>
+            <input
+              id="preset-usable-percent"
+              type="text"
+              inputMode="decimal"
+              className="input-field w-20 !py-1 !text-sm text-right tabular-nums font-medium"
+              value={form.usablePercentText}
+              disabled={form.usageMode === 'alreadyUsable'}
+              onChange={(e) =>
+                updateForm((prev) => ({
+                  ...prev,
+                  usageMode: 'percent',
+                  usablePercentText: e.target.value,
+                }))
+              }
+              aria-invalid={!!errors.usable}
+            />
+            <span className="text-xs font-medium text-navy-600">%</span>
+            {form.usageMode === 'alreadyUsable' && (
+              <span className="text-xs text-navy-600">
+                (Skipped — &ldquo;already usable&rdquo; is enabled in optional settings.)
+              </span>
+            )}
+            {errors.usable && <p className="error-text w-full">{errors.usable}</p>}
+          </div>
+        </div>
+      )}
 
       {/* Wh vs V×Ah segmented switch */}
       <div className="mt-4 flex rounded-xl bg-cream-100 p-1">
